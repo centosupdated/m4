@@ -1,15 +1,14 @@
 Summary: GNU macro processor
 Name: m4
-Version: 1.4.18
-Release: 18%{?dist}
+Version: 1.4.19
+Release: 1%{?dist}
 License: GPLv3+
 Source0: https://ftp.gnu.org/gnu/m4/m4-%{version}.tar.xz
 Source1: https://ftp.gnu.org/gnu/m4/m4-%{version}.tar.xz.sig
-# Patch0: update to glibc libio.h removal, rhbz#1573342
-Patch0: m4-1.4.18-glibc-change-work-around.patch
 URL: https://www.gnu.org/software/m4/
 BuildRequires: make
 BuildRequires: gcc autoconf automake
+BuildRequires: gettext
 %ifarch ppc ppc64
 BuildRequires: texinfo
 %endif
@@ -29,22 +28,21 @@ Install m4 if you need a macro processor.
 
 %prep
 %setup -q
-%patch0 -p1 -b .glibc-change-work-around
 chmod 644 COPYING
 
 %build
-autoreconf -ivf
 %configure
 %make_build
 
 %install
 %make_install
 rm -f $RPM_BUILD_ROOT%{_infodir}/dir
+%find_lang %{name}
 
 %check
 make %{?_smp_mflags} check
 
-%files
+%files -f %{name}.lang
 %license COPYING
 %doc AUTHORS ChangeLog NEWS README THANKS TODO
 %{_bindir}/m4
@@ -52,6 +50,14 @@ make %{?_smp_mflags} check
 %{_mandir}/man1/m4.1*
 
 %changelog
+* Mon Sep 13 2021 Vitezslav Crhonek <vcrhonek@redhat.com> - 1.4.19-1
+- Update to m4-1.4.19
+  Resolves: #1975101
+
+* Mon Aug 09 2021 Mohan Boddu <mboddu@redhat.com> - 1.4.18-19
+- Rebuilt for IMA sigs, glibc 2.34, aarch64 flags
+  Related: rhbz#1991688
+
 * Fri Apr 16 2021 Mohan Boddu <mboddu@redhat.com> - 1.4.18-18
 - Rebuilt for RHEL 9 BETA on Apr 15th 2021. Related: rhbz#1947937
 
